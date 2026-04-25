@@ -18,6 +18,7 @@ import { clearChildNode } from '../../utility/clearChildNode';
 import { isValidString } from '../../utility/isValidString';
 import { trimString } from '../../utility/trimString';
 import { isLottieJson } from '../../utility/isLottieJson';
+import { sanitizeLottieJson } from '../../utility/sanitizeLottieJson';
 
 import lottie from 'lottie-web';
 
@@ -46,6 +47,7 @@ const BookmarkTile = function({
           icon: node('div|class:bookmark-display-visual-icon'),
           faIcon: node('div|class:' + bookmarkData.link.display.visual.icon.prefix + ' fa-' + bookmarkData.link.display.visual.icon.name),
           image: node('div|class:bookmark-display-visual-image'),
+          svg: node('div|class:bookmark-display-visual-svg'),
           lottie: node('div|class:bookmark-display-visual-lottie')
         },
         name: {
@@ -645,12 +647,14 @@ const BookmarkTile = function({
         return;
       };
 
+      const animationData = sanitizeLottieJson(bookmarkData.link.display.visual.lottie.data);
+
       this.lottie.player = lottie.loadAnimation({
         container: this.element.content.display.visual.lottie,
         renderer: 'svg',
         loop: false,
         autoplay: false,
-        animationData: JSON.parse(JSON.stringify(bookmarkData.link.display.visual.lottie.data)),
+        animationData: animationData,
         rendererSettings: {
           preserveAspectRatio: 'xMidYMid meet',
           progressiveLoad: false
@@ -767,6 +771,7 @@ const BookmarkTile = function({
     this.element.bookmark.style.setProperty('--bookmark-display-visual-size', bookmarkData.link.display.visual.size);
 
     this.element.bookmark.style.setProperty('--bookmark-display-visual-image-url', 'url("' + trimString(bookmarkData.link.display.visual.image.url) + '")');
+    this.element.bookmark.style.setProperty('--bookmark-display-visual-svg-url', isValidString(bookmarkData.link.display.visual.svg.data) ? 'url("' + trimString(bookmarkData.link.display.visual.svg.data) + '")' : 'none');
 
     this.element.bookmark.style.setProperty('--bookmark-display-name-size', bookmarkData.link.display.name.size);
 
@@ -911,6 +916,13 @@ const BookmarkTile = function({
           case 'image':
             if (isValidString(bookmarkData.link.display.visual.image.url)) {
               this.element.content.display.visual.visual.appendChild(this.element.content.display.visual.image);
+              this.element.content.display.display.appendChild(this.element.content.display.visual.visual);
+            };
+            break;
+
+          case 'svg':
+            if (isValidString(bookmarkData.link.display.visual.svg.data)) {
+              this.element.content.display.visual.visual.appendChild(this.element.content.display.visual.svg);
               this.element.content.display.display.appendChild(this.element.content.display.visual.visual);
             };
             break;

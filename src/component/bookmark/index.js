@@ -167,6 +167,18 @@ bookmark.normalize = {
       link.display.visual.image = JSON.parse(JSON.stringify(bookmarkDefault.display.visual.image));
     };
 
+    if (!link.display.visual.svg) {
+      link.display.visual.svg = JSON.parse(JSON.stringify(bookmarkDefault.display.visual.svg));
+    };
+
+    if (typeof link.display.visual.svg.data !== 'string') {
+      link.display.visual.svg.data = bookmarkDefault.display.visual.svg.data;
+    };
+
+    if (typeof link.display.visual.svg.file !== 'string') {
+      link.display.visual.svg.file = bookmarkDefault.display.visual.svg.file;
+    };
+
     if (!link.display.visual.lottie) {
       link.display.visual.lottie = JSON.parse(JSON.stringify(bookmarkDefault.display.visual.lottie));
     };
@@ -926,6 +938,8 @@ bookmark.reset = () => {
       newBookmarkData.link.display.visual.icon = item.display.visual.icon;
 
       newBookmarkData.link.display.visual.image.url = item.display.visual.image.url;
+
+      newBookmarkData.link.display.visual.svg = item.display.visual.svg || JSON.parse(JSON.stringify(bookmarkDefault.display.visual.svg));
 
       newBookmarkData.link.display.visual.lottie = item.display.visual.lottie || JSON.parse(JSON.stringify(bookmarkDefault.display.visual.lottie));
 

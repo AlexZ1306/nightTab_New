@@ -33,6 +33,8 @@ import { ordinalNumber } from '../../utility/ordinalNumber';
 import { randomString } from '../../utility/randomString';
 import { randomNumber } from '../../utility/randomNumber';
 import { isLottieJson } from '../../utility/isLottieJson';
+import { sanitizeLottieJson } from '../../utility/sanitizeLottieJson';
+import { prepareSvgDataUrl } from '../../utility/prepareSvgDataUrl';
 
 import './index.css';
 
@@ -71,6 +73,18 @@ export const BookmarkForm = function({
 
     if (!bookmarkData.link.display.visual.lottie) {
       bookmarkData.link.display.visual.lottie = JSON.parse(JSON.stringify(bookmarkDefault.display.visual.lottie));
+    };
+
+    if (!bookmarkData.link.display.visual.svg) {
+      bookmarkData.link.display.visual.svg = JSON.parse(JSON.stringify(bookmarkDefault.display.visual.svg));
+    };
+
+    if (typeof bookmarkData.link.display.visual.svg.data !== 'string') {
+      bookmarkData.link.display.visual.svg.data = bookmarkDefault.display.visual.svg.data;
+    };
+
+    if (typeof bookmarkData.link.display.visual.svg.file !== 'string') {
+      bookmarkData.link.display.visual.svg.file = bookmarkDefault.display.visual.svg.file;
     };
 
     if (!('data' in bookmarkData.link.display.visual.lottie)) {
@@ -313,12 +327,13 @@ export const BookmarkForm = function({
         }),
         type: new Control_radio({
           object: bookmarkData.link,
-          radioGroup: [
-            { id: 'display-visual-type-letter', labelText: 'Letter', value: 'letter' },
-            { id: 'display-visual-type-icon', labelText: 'Icon', value: 'icon' },
-            { id: 'display-visual-type-image', labelText: 'Image', value: 'image' },
-            { id: 'display-visual-type-lottie', labelText: 'Lottie', value: 'lottie' }
-          ],
+        radioGroup: [
+          { id: 'display-visual-type-letter', labelText: 'Letter', value: 'letter' },
+          { id: 'display-visual-type-icon', labelText: 'Icon', value: 'icon' },
+          { id: 'display-visual-type-image', labelText: 'Image', value: 'image' },
+          { id: 'display-visual-type-svg', labelText: 'SVG', value: 'svg' },
+          { id: 'display-visual-type-lottie', labelText: 'Lottie', value: 'lottie' }
+        ],
           groupName: 'display-visual-type',
           path: 'display.visual.type',
           action: () => {
@@ -398,6 +413,33 @@ export const BookmarkForm = function({
             }
           })
         },
+        svg: {
+          upload: new Control_inputButton({
+            id: 'display-visual-svg-upload',
+            type: 'file',
+            inputHide: true,
+            labelText: 'Upload SVG',
+            inputButtonStyle: ['ring'],
+            action: () => {
+              this.svgVisual.import({
+                fileList: this.control.bookmark.display.visual.svg.upload.input.files,
+                input: this.control.bookmark.display.visual.svg.upload.input
+              });
+            }
+          }),
+          status: new Control_groupText({
+            text: 'No SVG uploaded',
+            classList: ['bookmark-form-upload-status']
+          }),
+          remove: new Button({
+            text: 'Remove SVG',
+            style: ['line'],
+            iconName: 'cross',
+            func: () => {
+              this.svgVisual.clear();
+            }
+          })
+        },
         lottie: {
           upload: new Control_inputButton({
             id: 'display-visual-lottie-upload',
@@ -414,7 +456,7 @@ export const BookmarkForm = function({
           }),
           status: new Control_groupText({
             text: 'No Lottie JSON uploaded',
-            classList: ['bookmark-form-lottie-status']
+            classList: ['bookmark-form-upload-status']
           }),
           remove: new Button({
             text: 'Remove Lottie JSON',
@@ -934,6 +976,65 @@ export const BookmarkForm = function({
     }
   };
 
+  this.svgVisual = {
+    statusText: () => {
+      if (isValidString(bookmarkData.link.display.visual.svg.file)) {
+        return bookmarkData.link.display.visual.svg.file;
+      };
+
+      return 'No SVG uploaded';
+    },
+    updateStatus: (text = false) => {
+      this.control.bookmark.display.visual.svg.status.update(text || this.svgVisual.statusText());
+    },
+    clear: () => {
+      bookmarkData.link.display.visual.svg.data = '';
+      bookmarkData.link.display.visual.svg.file = '';
+      this.control.bookmark.display.visual.svg.upload.input.value = '';
+      this.svgVisual.updateStatus();
+      this.preview.update.assemble(bookmarkData);
+      this.disable();
+    },
+    import: ({
+      fileList = false,
+      input = false
+    } = {}) => {
+
+      if (!fileList || fileList.length < 1) {
+        return;
+      };
+
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        const prepared = prepareSvgDataUrl(reader.result);
+
+        if (!prepared) {
+          this.svgVisual.updateStatus('This file is not a valid SVG');
+
+          if (input) {
+            input.value = '';
+          };
+
+          return;
+        };
+
+        bookmarkData.link.display.visual.svg.data = prepared;
+        bookmarkData.link.display.visual.svg.file = fileList.item(0).name;
+
+        if (input) {
+          input.value = '';
+        };
+
+        this.svgVisual.updateStatus();
+        this.preview.update.assemble(bookmarkData);
+        this.disable();
+      };
+
+      reader.readAsText(fileList.item(0));
+    }
+  };
+
   this.lottieVisual = {
     statusText: () => {
       if (isValidString(bookmarkData.link.display.visual.lottie.file)) {
@@ -989,7 +1090,7 @@ export const BookmarkForm = function({
           return;
         };
 
-        bookmarkData.link.display.visual.lottie.data = parsed;
+        bookmarkData.link.display.visual.lottie.data = sanitizeLottieJson(parsed);
         bookmarkData.link.display.visual.lottie.file = fileList.item(0).name;
 
         if (input) {
@@ -1004,6 +1105,8 @@ export const BookmarkForm = function({
       reader.readAsText(fileList.item(0));
     }
   };
+
+  this.control.bookmark.display.visual.svg.upload.input.accept = '.svg,image/svg+xml';
 
   this.control.bookmark.display.visual.lottie.upload.input.accept = '.json,application/json';
 
@@ -1060,6 +1163,34 @@ export const BookmarkForm = function({
                 ]
               }),
               this.control.bookmark.display.visual.type.radioSet[3].wrap(),
+              form.wrap({
+                children: [
+                  form.indent({
+                    children: [
+                      form.group({
+                        block: true,
+                        children: [
+                          this.control.bookmark.display.visual.svg.upload.button,
+                          this.control.bookmark.display.visual.svg.remove.button
+                        ]
+                      }),
+                      this.control.bookmark.display.visual.svg.status.wrap(),
+                      form.wrap({
+                        children: [
+                          form.indent({
+                            children: [
+                              form.helper({
+                                text: 'Upload an SVG from your computer. It will be stored inside nightTab and recoloured to match bookmark hover colours.'
+                              })
+                            ]
+                          })
+                        ]
+                      })
+                    ]
+                  })
+                ]
+              }),
+              this.control.bookmark.display.visual.type.radioSet[4].wrap(),
               form.wrap({
                 children: [
                   form.indent({
@@ -1474,6 +1605,9 @@ export const BookmarkForm = function({
       this.control.bookmark.display.visual.icon.preview.enable();
       this.control.bookmark.display.visual.icon.remove.enable();
       this.control.bookmark.display.visual.image.url.enable();
+      this.control.bookmark.display.visual.svg.upload.enable();
+      this.control.bookmark.display.visual.svg.status.enable();
+      this.control.bookmark.display.visual.svg.remove.enable();
       this.control.bookmark.display.visual.lottie.upload.enable();
       this.control.bookmark.display.visual.lottie.status.enable();
       this.control.bookmark.display.visual.lottie.remove.enable();
@@ -1486,6 +1620,9 @@ export const BookmarkForm = function({
           this.control.bookmark.display.visual.icon.preview.disable()
           this.control.bookmark.display.visual.icon.remove.disable();
           this.control.bookmark.display.visual.image.url.disable();
+          this.control.bookmark.display.visual.svg.upload.disable();
+          this.control.bookmark.display.visual.svg.status.disable();
+          this.control.bookmark.display.visual.svg.remove.disable();
           this.control.bookmark.display.visual.lottie.upload.disable();
           this.control.bookmark.display.visual.lottie.status.disable();
           this.control.bookmark.display.visual.lottie.remove.disable();
@@ -1497,6 +1634,9 @@ export const BookmarkForm = function({
           this.control.bookmark.display.visual.icon.preview.enable();
           this.control.bookmark.display.visual.icon.remove.enable();
           this.control.bookmark.display.visual.image.url.disable();
+          this.control.bookmark.display.visual.svg.upload.disable();
+          this.control.bookmark.display.visual.svg.status.disable();
+          this.control.bookmark.display.visual.svg.remove.disable();
           this.control.bookmark.display.visual.lottie.upload.disable();
           this.control.bookmark.display.visual.lottie.status.disable();
           this.control.bookmark.display.visual.lottie.remove.disable();
@@ -1508,6 +1648,29 @@ export const BookmarkForm = function({
           this.control.bookmark.display.visual.icon.preview.disable()
           this.control.bookmark.display.visual.icon.remove.disable();
           this.control.bookmark.display.visual.image.url.enable();
+          this.control.bookmark.display.visual.svg.upload.disable();
+          this.control.bookmark.display.visual.svg.status.disable();
+          this.control.bookmark.display.visual.svg.remove.disable();
+          this.control.bookmark.display.visual.lottie.upload.disable();
+          this.control.bookmark.display.visual.lottie.status.disable();
+          this.control.bookmark.display.visual.lottie.remove.disable();
+          break;
+
+        case 'svg':
+          this.control.bookmark.display.visual.letter.text.disable();
+          this.control.bookmark.display.visual.icon.text.disable();
+          this.control.bookmark.display.visual.icon.preview.disable()
+          this.control.bookmark.display.visual.icon.remove.disable();
+          this.control.bookmark.display.visual.image.url.disable();
+          this.control.bookmark.display.visual.svg.upload.enable();
+          this.control.bookmark.display.visual.svg.status.enable();
+
+          if (isValidString(bookmarkData.link.display.visual.svg.data)) {
+            this.control.bookmark.display.visual.svg.remove.enable();
+          } else {
+            this.control.bookmark.display.visual.svg.remove.disable();
+          };
+
           this.control.bookmark.display.visual.lottie.upload.disable();
           this.control.bookmark.display.visual.lottie.status.disable();
           this.control.bookmark.display.visual.lottie.remove.disable();
@@ -1519,6 +1682,9 @@ export const BookmarkForm = function({
           this.control.bookmark.display.visual.icon.preview.disable()
           this.control.bookmark.display.visual.icon.remove.disable();
           this.control.bookmark.display.visual.image.url.disable();
+          this.control.bookmark.display.visual.svg.upload.disable();
+          this.control.bookmark.display.visual.svg.status.disable();
+          this.control.bookmark.display.visual.svg.remove.disable();
           this.control.bookmark.display.visual.lottie.upload.enable();
           this.control.bookmark.display.visual.lottie.status.enable();
 
@@ -1537,6 +1703,9 @@ export const BookmarkForm = function({
       this.control.bookmark.display.visual.icon.preview.disable();
       this.control.bookmark.display.visual.icon.remove.disable();
       this.control.bookmark.display.visual.image.url.disable();
+      this.control.bookmark.display.visual.svg.upload.disable();
+      this.control.bookmark.display.visual.svg.status.disable();
+      this.control.bookmark.display.visual.svg.remove.disable();
       this.control.bookmark.display.visual.lottie.upload.disable();
       this.control.bookmark.display.visual.lottie.status.disable();
       this.control.bookmark.display.visual.lottie.remove.disable();
@@ -1583,6 +1752,7 @@ export const BookmarkForm = function({
         break;
 
       case 'image':
+      case 'svg':
       case 'lottie':
         this.control.bookmark.display.visual.shadow.size.disable();
         this.helper.bookmark.display.visual.shadow.size.disable();
@@ -1682,6 +1852,8 @@ export const BookmarkForm = function({
     };
 
     this.control.bookmark.display.visual.image.url.update();
+
+    this.svgVisual.updateStatus();
 
     this.lottieVisual.updateStatus();
 

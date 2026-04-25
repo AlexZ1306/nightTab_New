@@ -845,6 +845,22 @@
   font-size: calc(var(--bookmark-display-visual-size) * 0.1em);
 }
 
+.bookmark-display-visual-svg {
+  width: 1em;
+  height: 1em;
+  font-size: calc(var(--bookmark-display-visual-size) * 0.1em);
+  background-color: currentColor;
+  -webkit-mask-image: var(--bookmark-display-visual-svg-url);
+  mask-image: var(--bookmark-display-visual-svg-url);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  flex-shrink: 0;
+}
+
 .bookmark-display-visual-lottie {
   width: 1em;
   height: 1em;
