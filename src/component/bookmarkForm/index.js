@@ -71,6 +71,10 @@ export const BookmarkForm = function({
       bookmarkData.link.display.visual = JSON.parse(JSON.stringify(bookmarkDefault.display.visual));
     };
 
+    if (typeof bookmarkData.link.display.visual.animation !== 'boolean') {
+      bookmarkData.link.display.visual.animation = bookmarkDefault.display.visual.animation;
+    };
+
     if (!bookmarkData.link.display.visual.lottie) {
       bookmarkData.link.display.visual.lottie = JSON.parse(JSON.stringify(bookmarkDefault.display.visual.lottie));
     };
@@ -318,11 +322,21 @@ export const BookmarkForm = function({
           path: 'display.visual.show',
           id: 'display-visual-show',
           labelText: 'Show Visual Element',
-          description: 'Display Letters, Icon, Image or a Lottie animation on this Bookmark hexagon.',
+          description: 'Display Letters, Icon, Image, SVG or a Lottie animation on this Bookmark hexagon.',
           action: () => {
             this.disable();
             this.collapse.display.visual.update();
             this.preview.update.assemble(bookmarkData);
+          }
+        }),
+        animation: new Control_checkbox({
+          object: bookmarkData.link,
+          path: 'display.visual.animation',
+          id: 'display-visual-animation',
+          labelText: 'Animation',
+          description: 'Play a short hover bounce for non-Lottie visual elements.',
+          action: () => {
+            this.preview.update.style(bookmarkData);
           }
         }),
         type: new Control_radio({
@@ -1120,6 +1134,8 @@ export const BookmarkForm = function({
         children: [
           form.indent({
             children: [
+              this.control.bookmark.display.visual.animation.wrap(),
+              node('hr'),
               this.control.bookmark.display.visual.type.radioSet[0].wrap(),
               form.wrap({
                 children: [
@@ -1604,6 +1620,7 @@ export const BookmarkForm = function({
       this.control.bookmark.display.visual.icon.text.enable();
       this.control.bookmark.display.visual.icon.preview.enable();
       this.control.bookmark.display.visual.icon.remove.enable();
+      this.control.bookmark.display.visual.animation.enable();
       this.control.bookmark.display.visual.image.url.enable();
       this.control.bookmark.display.visual.svg.upload.enable();
       this.control.bookmark.display.visual.svg.status.enable();
@@ -1619,6 +1636,7 @@ export const BookmarkForm = function({
           this.control.bookmark.display.visual.icon.text.disable();
           this.control.bookmark.display.visual.icon.preview.disable()
           this.control.bookmark.display.visual.icon.remove.disable();
+          this.control.bookmark.display.visual.animation.enable();
           this.control.bookmark.display.visual.image.url.disable();
           this.control.bookmark.display.visual.svg.upload.disable();
           this.control.bookmark.display.visual.svg.status.disable();
@@ -1633,6 +1651,7 @@ export const BookmarkForm = function({
           this.control.bookmark.display.visual.icon.text.enable();
           this.control.bookmark.display.visual.icon.preview.enable();
           this.control.bookmark.display.visual.icon.remove.enable();
+          this.control.bookmark.display.visual.animation.enable();
           this.control.bookmark.display.visual.image.url.disable();
           this.control.bookmark.display.visual.svg.upload.disable();
           this.control.bookmark.display.visual.svg.status.disable();
@@ -1647,6 +1666,7 @@ export const BookmarkForm = function({
           this.control.bookmark.display.visual.icon.text.disable();
           this.control.bookmark.display.visual.icon.preview.disable()
           this.control.bookmark.display.visual.icon.remove.disable();
+          this.control.bookmark.display.visual.animation.enable();
           this.control.bookmark.display.visual.image.url.enable();
           this.control.bookmark.display.visual.svg.upload.disable();
           this.control.bookmark.display.visual.svg.status.disable();
@@ -1661,6 +1681,7 @@ export const BookmarkForm = function({
           this.control.bookmark.display.visual.icon.text.disable();
           this.control.bookmark.display.visual.icon.preview.disable()
           this.control.bookmark.display.visual.icon.remove.disable();
+          this.control.bookmark.display.visual.animation.enable();
           this.control.bookmark.display.visual.image.url.disable();
           this.control.bookmark.display.visual.svg.upload.enable();
           this.control.bookmark.display.visual.svg.status.enable();
@@ -1681,6 +1702,7 @@ export const BookmarkForm = function({
           this.control.bookmark.display.visual.icon.text.disable();
           this.control.bookmark.display.visual.icon.preview.disable()
           this.control.bookmark.display.visual.icon.remove.disable();
+          this.control.bookmark.display.visual.animation.disable();
           this.control.bookmark.display.visual.image.url.disable();
           this.control.bookmark.display.visual.svg.upload.disable();
           this.control.bookmark.display.visual.svg.status.disable();
@@ -1702,6 +1724,7 @@ export const BookmarkForm = function({
       this.control.bookmark.display.visual.icon.text.disable();
       this.control.bookmark.display.visual.icon.preview.disable();
       this.control.bookmark.display.visual.icon.remove.disable();
+      this.control.bookmark.display.visual.animation.disable();
       this.control.bookmark.display.visual.image.url.disable();
       this.control.bookmark.display.visual.svg.upload.disable();
       this.control.bookmark.display.visual.svg.status.disable();
@@ -1840,6 +1863,8 @@ export const BookmarkForm = function({
     this.control.bookmark.display.visual.show.update();
 
     this.control.bookmark.display.visual.type.update();
+
+    this.control.bookmark.display.visual.animation.update();
 
     this.control.bookmark.display.visual.letter.text.update();
 

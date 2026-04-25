@@ -710,6 +710,7 @@ const BookmarkTile = function({
     };
 
     this.element.bookmark.classList.toggle('is-bookmark-folder', bookmark.folder.is(bookmarkData.link));
+    this.element.bookmark.classList.toggle('is-bookmark-visual-animation', !!bookmarkData.link.display.visual.animation && bookmarkData.link.display.visual.type !== 'lottie');
 
     if (bookmarkData.link.display.visual.type !== 'lottie') {
       this.lottie.destroy();

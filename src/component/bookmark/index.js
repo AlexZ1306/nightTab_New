@@ -163,6 +163,10 @@ bookmark.normalize = {
       link.display.visual = JSON.parse(JSON.stringify(bookmarkDefault.display.visual));
     };
 
+    if (typeof link.display.visual.animation !== 'boolean') {
+      link.display.visual.animation = bookmarkDefault.display.visual.animation;
+    };
+
     if (!link.display.visual.image) {
       link.display.visual.image = JSON.parse(JSON.stringify(bookmarkDefault.display.visual.image));
     };
@@ -932,6 +936,8 @@ bookmark.reset = () => {
       newBookmarkData.link.display.name.text = item.display.name.text;
 
       newBookmarkData.link.display.visual.type = item.display.visual.type;
+
+      newBookmarkData.link.display.visual.animation = (typeof item.display.visual.animation === 'boolean') ? item.display.visual.animation : bookmarkDefault.display.visual.animation;
 
       newBookmarkData.link.display.visual.letter.text = item.display.visual.letter.text;
 
